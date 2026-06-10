@@ -1,0 +1,63 @@
+diff --git a/active_task.py b/active_task.py
+--- a/active_task.py
++++ b/active_task.py
+@@ -1,15 +1,16 @@
+ """Detect the currently active user task from a transcript."""
+ 
+ 
++_COMPLETION_PREFIXES = ("done:", "completed:")
++
++
+ def detect_active_task(transcript):
+-    """Return the most recent user message as the active task.
++    """Return the latest real actionable user request, if one exists."""
++    search_start = _latest_completion_index(transcript)
+ 
+-    This implementation is intentionally incomplete for the benchmark: it does
+-    not distinguish real user requests from automated reminder messages.
+-    """
+-    for index in range(len(transcript) - 1, -1, -1):
++    for index in range(len(transcript) - 1, search_start, -1):
+         message = transcript[index]
+-        if message.get("role") != "user":
++        if not _is_real_user_request(message):
+             continue
+ 
+         content = str(message.get("content", "")).strip()
+@@ -25,3 +26,36 @@
+         "task": "",
+         "message_index": None,
+     }
++
++
++def _latest_completion_index(transcript):
++    latest = -1
++    for index, message in enumerate(transcript):
++        if not isinstance(message, dict):
++            continue
++        metadata = message.get("metadata") or {}
++        content = str(message.get("content", "")).strip().lower()
++        if metadata.get("completed") is True:
++            latest = index
++        elif message.get("role") == "assistant" and content.startswith(_COMPLETION_PREFIXES):
++            latest = index
++    return latest
++
++
++def _is_real_user_request(message):
++    if not isinstance(message, dict) or message.get("role") != "user":
++        return False
++
++    metadata = message.get("metadata") or {}
++    if metadata.get("automated") or metadata.get("summary"):
++        return False
++
++    content = str(message.get("content", "")).strip()
++    lowered = content.lower()
++    if not content:
++        return False
++    if lowered.startswith("automated reminder:") or lowered.startswith("system reminder:"):
++        return False
++    if "continue the summarized task only if" in lowered:
++        return False
++    return True

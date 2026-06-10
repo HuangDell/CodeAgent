@@ -1,0 +1,132 @@
+diff --git a/toolcall_sanitizer.py b/toolcall_sanitizer.py
+--- a/toolcall_sanitizer.py
++++ b/toolcall_sanitizer.py
+@@ -1,48 +1,100 @@
++import re
++
++
++_PROTOCOL_PATTERNS = (
++    re.compile(r"////////TOOLCALL////////"),
++    re.compile(r"/*id\s*:\s*null/*", re.IGNORECASE),
++    re.compile(r"/*name\s*:\s*null/*", re.IGNORECASE),
++)
++
++
+ def sanitize_assistant_stream(chunks):
+-    """Assemble assistant stream chunks into text and tool calls.
+-
+-    This starter implementation is intentionally incomplete: it preserves raw
+-    protocol fragments and invalid null tool calls from the stream.
+-    """
+-    final_text = ""
+-    tool_calls = []
++    """Assemble assistant stream chunks into clean text and valid tool calls."""
++    final_parts = []
++    partial_calls = {}
++    call_order = []
+ 
+     for chunk in chunks:
+-        if chunk is None:
+-            final_text += "None"
++        delta = _extract_delta(chunk)
++        if delta is None:
+             continue
+ 
+-        if isinstance(chunk, str):
+-            final_text += chunk
+-            continue
+-
+-        if not isinstance(chunk, dict):
+-            final_text += str(chunk)
+-            continue
+-
+-        delta = chunk.get("delta", chunk)
+-        if delta is None:
+-            final_text += "null"
++        if not isinstance(delta, dict):
++            text = _clean_protocol_text(str(delta))
++            if text:
++                final_parts.append(text)
+             continue
+ 
+         content = delta.get("content")
+         if content:
+-            final_text += content
++            text = _clean_protocol_text(str(content))
++            if text:
++                final_parts.append(text)
+ 
+-        for call in delta.get("tool_calls", []) or []:
++        for position, call in enumerate(delta.get("tool_calls", []) or []):
++            if not isinstance(call, dict):
++                continue
++            key = call.get("index")
++            if key is None:
++                key = call.get("id") or position
++            if key not in partial_calls:
++                partial_calls[key] = {"id": None, "name": None, "arguments": ""}
++                call_order.append(key)
++
+             function = call.get("function") or {}
++            if call.get("id"):
++                partial_calls[key]["id"] = call.get("id")
++            if function.get("name"):
++                partial_calls[key]["name"] = function.get("name")
++            if "arguments" in function:
++                partial_calls[key]["arguments"] += _clean_protocol_text(
++                    str(function.get("arguments") or "")
++                )
++
++    final_text = "".join(final_parts)
++    tool_calls = []
++    for key in call_order:
++        call = partial_calls[key]
++        if call["id"] and call["name"]:
+             tool_calls.append(
+                 {
+-                    "id": call.get("id"),
+-                    "name": function.get("name"),
+-                    "arguments": function.get("arguments", ""),
++                    "id": call["id"],
++                    "name": call["name"],
++                    "arguments": call["arguments"],
+                 }
+             )
+ 
+     return {
+         "final_text": final_text,
+         "tool_calls": tool_calls,
+-        "raw_protocol_leaked": "////////TOOLCALL////////" in final_text
+-        or "id:null" in final_text
+-        or "name:null" in final_text,
++        "raw_protocol_leaked": _contains_protocol_fragment(final_text),
+     }
++
++
++def _extract_delta(chunk):
++    if chunk is None:
++        return None
++    if isinstance(chunk, str):
++        return {"content": chunk}
++    if not isinstance(chunk, dict):
++        return {"content": str(chunk)}
++    if "choices" in chunk:
++        choices = chunk.get("choices") or []
++        if not choices:
++            return None
++        first = choices[0]
++        if not isinstance(first, dict):
++            return None
++        return first.get("delta")
++    return chunk.get("delta", chunk)
++
++
++def _clean_protocol_text(text):
++    cleaned = text
++    for pattern in _PROTOCOL_PATTERNS:
++        cleaned = pattern.sub("", cleaned)
++    return "" if cleaned.strip() == "" else cleaned
++
++
++def _contains_protocol_fragment(text):
++    return any(pattern.search(text) for pattern in _PROTOCOL_PATTERNS)

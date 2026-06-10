@@ -1,0 +1,42 @@
+{
+  "id": "local_python__medium_pattern_precedence__001",
+  "language": "python",
+  "task_type": "feature",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Complete dispatcher.Dispatcher.dispatch. Rules are registered with an HTTP method, path pattern, and endpoint name. Dynamic segments use angle brackets, such as /teams/<team_id>. dispatch(method, path) should ignore query strings, match method exactly, prefer exact static patterns over dynamic patterns, and return a Dispatch(endpoint, params). Return None if no rule matches. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 300,
+    "max_steps": 25,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "dispatcher.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "local_python",
+    "difficulty": "medium",
+    "skills": [
+      "route matching",
+      "precedence rules"
+    ]
+  }
+}

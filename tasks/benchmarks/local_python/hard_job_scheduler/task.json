@@ -1,0 +1,43 @@
+{
+  "id": "local_python__hard_job_scheduler__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix scheduler.schedule_jobs. Each job has id, duration, deps, and resource. Return a mapping from job id to start time. A job can start only after all dependencies finish. Jobs that use the same non-null resource cannot overlap. When several jobs are ready, choose the lexicographically smallest job id for deterministic scheduling. Raise ValueError for dependency cycles or missing dependencies. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 600,
+    "max_steps": 35,
+    "max_patch_bytes": 80000,
+    "allowed_paths": [
+      "graph.py",
+      "scheduler.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "local_python",
+    "difficulty": "hard",
+    "skills": [
+      "graph logic",
+      "resource constraints"
+    ]
+  }
+}

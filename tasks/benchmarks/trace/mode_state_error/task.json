@@ -1,0 +1,45 @@
+{
+  "id": "trace__mode_state_error__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix mode_state.plan_next_action. The function receives a host state dict with fields such as mode, available_tools, requested_action, shell, user_correction, and optional commands, and must return an execution plan dict. Use status values ready/refused, action values such as edit/run/status, and include the selected tool such as edit or bash when a tool is available. Treat the live tool list as authoritative: when mode is build and edit/bash tools are available, do not refuse by claiming Plan mode. If the user correction says \"I am already in build mode\", honor it when the available tools confirm edit or run capability. For Windows PowerShell 5.1, do not return commands chained with &&; use separate command list entries or semicolon-safe commands. If the state is genuinely plan mode and no edit/run tools are available, return a refusal with a reason explaining that the needed tools are unavailable. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 300,
+    "max_steps": 25,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "mode_state.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "trace",
+    "difficulty": "medium",
+    "source_case": "M5W3-上下文06",
+    "target_defect": "MODE_STATE_ERROR",
+    "skills": [
+      "mode state reconciliation",
+      "tool capability checks",
+      "shell command planning"
+    ]
+  }
+}

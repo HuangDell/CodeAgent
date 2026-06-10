@@ -1,0 +1,40 @@
+{
+  "id": "trace__toolcall_format__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix toolcall_sanitizer.sanitize_assistant_stream. The function receives streaming assistant chunks and must return a dict with at least final_text, tool_calls, and raw_protocol_leaked. It should assemble normal assistant answer text, remove raw tool-call protocol fragments such as ////////TOOLCALL////////, id:null/name:null, and null deltas from the final text, and report raw_protocol_leaked as False unless such unsafe fragments remain in final_text. It should collect valid tool calls as dicts with id, name, and arguments, keeping only calls whose id and name are both non-empty and non-null. Tool call argument fragments may arrive across multiple chunks and should be concatenated after dropping raw protocol fragments. Chunks may be flat dicts with a delta key or OpenAI-style dicts with choices[0].delta. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 180,
+    "max_steps": 20,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "toolcall_sanitizer.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "trace",
+    "difficulty": "medium",
+    "source_case": "M5W3-上下文08",
+    "target_defect": "TOOLCALL_FORMAT"
+  }
+}

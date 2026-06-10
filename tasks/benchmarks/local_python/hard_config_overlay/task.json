@@ -1,0 +1,43 @@
+{
+  "id": "local_python__hard_config_overlay__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix config_loader.build_config and merge_utils.deep_merge. Configuration layers should be deep-merged from left to right. Nested dictionaries merge recursively, lists and scalar values are replaced by later layers, and a value of None in a later layer deletes that key. Environment overrides are provided as dotted paths such as server.port and should update nested keys after all layers are merged. Environment override strings should be coerced to the type of the existing value when possible for bool, int, and float. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 600,
+    "max_steps": 35,
+    "max_patch_bytes": 80000,
+    "allowed_paths": [
+      "config_loader.py",
+      "merge_utils.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "local_python",
+    "difficulty": "hard",
+    "skills": [
+      "cross-file debugging",
+      "recursive data structures"
+    ]
+  }
+}

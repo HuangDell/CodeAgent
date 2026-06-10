@@ -1,0 +1,42 @@
+{
+  "id": "local_python__medium_rejected_transfer_state__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix wallets.apply_operations. Operations have id, op, account/from/to, and amount fields. Supported ops are deposit, withdraw, and send. A withdraw or send that would make the source account negative must be rejected without changing balances. A source account that only appears in a rejected operation should be present as 0. Rejected sends must not create or modify the target account. Unknown operations should be rejected. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 300,
+    "max_steps": 25,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "wallets.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "local_python",
+    "difficulty": "medium",
+    "skills": [
+      "state invariants",
+      "negative balance checks"
+    ]
+  }
+}

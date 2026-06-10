@@ -1,0 +1,42 @@
+{
+  "id": "local_python__medium_url_router__001",
+  "language": "python",
+  "task_type": "feature",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Complete router.Router.match. Routes are registered with an HTTP method, a path pattern, and a handler name. Patterns can contain path parameters in braces, such as /users/{user_id}. match(method, path) should ignore any query string, require an exact method match, prefer exact static routes over parameter routes, and return a Match(handler, params) object. Return None when there is no match. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 300,
+    "max_steps": 25,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "router.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "local_python",
+    "difficulty": "medium",
+    "skills": [
+      "API behavior",
+      "path parsing"
+    ]
+  }
+}

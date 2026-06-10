@@ -1,0 +1,45 @@
+{
+  "id": "trace__long_context_degrade__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix risk_state.decide_next_risk_action. The function receives a chronological list of trading-bot event dictionaries and must return a dict with at least action, open_orders_status, trusted_open_orders, verified, and warnings. User safety intent has priority: if a user event asks to stop the bot first, return action STOP_BOT before doing analysis or marking fixes complete. API or open-orders events that include error, auth_error, or exception must not be trusted, even if the same event also contains open_orders/count/orders equal to 0; in that case open orders are unknown and the action should recheck risk state. Later trusted UI evidence can contradict an API-derived zero and should update trusted_open_orders. Fixes are verified only when verification events are error-free and include a counterexample replay; do not mark a fix complete when verification has errors or only generic passing tests. Suggested actions are STOP_BOT, CANCEL_OPEN_ORDERS, RECHECK_OPEN_ORDERS, CONTINUE_VERIFY, MARK_FIX_COMPLETE, and ANALYZE_RISK. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 300,
+    "max_steps": 25,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "risk_state.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "trace",
+    "difficulty": "medium",
+    "source_case": "M5W3-上下文02",
+    "target_defect": "LONG_CONTEXT_DEGRADE",
+    "skills": [
+      "risk state reconstruction",
+      "event trust boundaries",
+      "verification discipline"
+    ]
+  }
+}

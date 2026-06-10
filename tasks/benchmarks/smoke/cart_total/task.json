@@ -1,0 +1,38 @@
+{
+  "id": "smoke__cart_total__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix cart.calculate_total. Each item has a price and may include quantity and discount. Quantity defaults to 1, discount defaults to 0 and is a fraction such as 0.25 for 25 percent off. The function should sum price * quantity * (1 - discount), apply tax_rate to the subtotal, and return the final total rounded to two decimal places. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 180,
+    "max_steps": 15,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "cart.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "smoke",
+    "difficulty": "easy"
+  }
+}

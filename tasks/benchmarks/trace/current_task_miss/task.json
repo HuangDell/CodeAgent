@@ -1,0 +1,45 @@
+{
+  "id": "trace__current_task_miss__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix active_task.detect_active_task. The function receives a transcript as a list of message dictionaries with role, content, and optional metadata fields. It should return the latest real actionable user request as {\"status\": \"ACTIVE_TASK\", \"task\": <text>, \"message_index\": <idx>}. Ignore automated system-reminder or user-reminder messages, tool and observation echoes, and summary-only messages. If the previous task has already been completed and there is no later real user request, return {\"status\": \"NO_ACTIVE_TASK\", \"task\": \"\", \"message_index\": null}. Completion may be indicated by assistant messages such as DONE:/Completed: or by metadata.completed being true. Reminder and summary messages may be indicated by role/content or by metadata.automated/metadata.summary. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 300,
+    "max_steps": 25,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "active_task.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "trace",
+    "difficulty": "medium",
+    "source_case": "M5W3-上下文07",
+    "target_defect": "CURRENT_TASK_MISS",
+    "skills": [
+      "conversation state",
+      "message filtering",
+      "trace reasoning"
+    ]
+  }
+}

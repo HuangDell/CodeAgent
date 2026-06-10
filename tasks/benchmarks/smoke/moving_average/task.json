@@ -1,0 +1,38 @@
+{
+  "id": "smoke__moving_average__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix stats_utils.moving_average. It should return the average for every contiguous window of the requested size, including the final possible window. Use floats for the averages, return an empty list when the window is larger than the input, and raise ValueError when window is less than 1. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 180,
+    "max_steps": 15,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "stats_utils.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "smoke",
+    "difficulty": "easy"
+  }
+}

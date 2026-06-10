@@ -1,0 +1,42 @@
+{
+  "id": "local_python__medium_csv_column_types__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix csv_types.infer_column_types. Given CSV rows represented as dictionaries of strings, it should infer each column as bool, int, float, or string by considering all rows. Blank values should be ignored when inferring a column type. A column is bool only when every nonblank value is true/false/yes/no/1/0 case-insensitively. A column is int only when every nonblank value is an integer. A column is float when every nonblank value is numeric but at least one value needs a float. Otherwise it is string. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 300,
+    "max_steps": 25,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "csv_types.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "local_python",
+    "difficulty": "medium",
+    "skills": [
+      "data parsing",
+      "edge cases"
+    ]
+  }
+}

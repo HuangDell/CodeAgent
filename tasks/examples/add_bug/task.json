@@ -1,0 +1,45 @@
+{
+  "id": "local__add_bug__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "The add(a, b) function in calc.py returns the wrong result. Fix the implementation without changing the tests.",
+  "workspace": {
+    "timeout_seconds": 30,
+    "max_steps": 20,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "calc.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "PYTHONPATH=. $PYTHON -m unittest discover -s tests_public",
+      "timeout_seconds": 10
+    },
+    "hidden": {
+      "command": "PYTHONPATH=. $PYTHON -m unittest discover -s tests_hidden",
+      "timeout_seconds": 10
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "mock_agent": {
+      "edits": [
+        {
+          "path": "calc.py",
+          "old": "return a - b",
+          "new": "return a + b"
+        }
+      ]
+    }
+  }
+}

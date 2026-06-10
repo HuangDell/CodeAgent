@@ -1,0 +1,3 @@
+[submodule "external/mini-swe-agent"]
+	path = external/mini-swe-agent
+	url = https://github.com/HuangDell/mini-swe-agent

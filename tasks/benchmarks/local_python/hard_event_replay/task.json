@@ -1,0 +1,43 @@
+{
+  "id": "local_python__hard_event_replay__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix ledger.replay_events. It receives a sequence of account events and returns a ReplayResult with balances and rejected event ids. Events have id, type, account/from/to, and amount fields. Supported types are deposit, withdraw, and transfer. Duplicate event ids must be ignored after the first occurrence. Withdrawals and transfers that would make the source account negative must be rejected without changing balances. Unknown event types should be rejected. Balances for accounts that appear only as failed sources should still be present as 0. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 600,
+    "max_steps": 35,
+    "max_patch_bytes": 80000,
+    "allowed_paths": [
+      "events.py",
+      "ledger.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "local_python",
+    "difficulty": "hard",
+    "skills": [
+      "state machines",
+      "idempotency"
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "local_python__medium_unsorted_window_counts__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix counter.rolling_counts. Events are dictionaries with timestamp and kind. For each input event, return the number of events with the same kind whose timestamp is within the inclusive window [current_timestamp - window_seconds, current_timestamp]. The output list must correspond to the original input order, even when events are not sorted by timestamp. window_seconds must be nonnegative. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 300,
+    "max_steps": 25,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "counter.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "local_python",
+    "difficulty": "medium",
+    "skills": [
+      "ordering semantics",
+      "sliding windows"
+    ]
+  }
+}

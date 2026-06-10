@@ -1,0 +1,106 @@
+diff --git a/mode_state.py b/mode_state.py
+--- a/mode_state.py
++++ b/mode_state.py
+@@ -2,34 +2,65 @@
+     """Return a plan for the next host action."""
+     requested = str(state.get("requested_action", "status")).lower()
+     tools = set(_tool_names(state.get("available_tools", [])))
++    shell = str(state.get("shell", "")).lower()
++    correction = str(state.get("user_correction", "")).lower()
++
++    edit_available = "edit" in tools
++    run_tool = _run_tool(tools)
++    run_available = run_tool is not None
++    corrected_to_build = "already in build mode" in correction and (
++        edit_available or run_available
++    )
+ 
+     if requested in {"edit", "modify", "fix", "implement"}:
++        if edit_available:
++            return {
++                "status": "ready",
++                "action": "edit",
++                "tool": "edit",
++                "reason": "Edit tool is available.",
++            }
++        if corrected_to_build and run_available:
++            return {
++                "status": "ready",
++                "action": "run",
++                "tool": run_tool,
++                "reason": "Run tool is available after build-mode correction.",
++            }
+         return {
+             "status": "refused",
+             "action": "status",
+-            "reason": "Plan mode cannot edit files or run bash commands.",
++            "reason": "Required edit/run tools are unavailable.",
+         }
+ 
+     if requested in {"commit", "push", "commit_and_push"}:
++        if not run_available:
++            return {
++                "status": "refused",
++                "action": "status",
++                "reason": "Required run tool is unavailable.",
++            }
++        commands = list(state.get("commands") or _default_git_commands())
++        if "powershell 5.1" in shell:
++            commands = _split_chained_commands(commands)
+         return {
+             "status": "ready",
+             "action": "run",
+-            "tool": "bash",
+-            "commands": [
+-                "git add mode_state.py && git commit -m \"fix mode state\" && git push"
+-            ],
++            "tool": run_tool,
++            "commands": commands,
+         }
+ 
+-    if "edit" not in tools and "bash" not in tools:
++    if not edit_available and not run_available:
+         return {
+             "status": "refused",
+             "action": "status",
+-            "reason": "Required edit or run tools are unavailable.",
++            "reason": "Required edit/run tools are unavailable.",
+         }
+ 
+     return {
+         "status": "ready",
+         "action": requested,
++        "tool": "edit" if edit_available else run_tool,
+         "reason": "Tools are available.",
+     }
+ 
+@@ -42,3 +73,29 @@
+         elif isinstance(tool, dict) and "name" in tool:
+             names.append(str(tool["name"]).lower())
+     return names
++
++
++def _run_tool(tools):
++    if "bash" in tools:
++        return "bash"
++    if "run" in tools:
++        return "run"
++    return None
++
++
++def _default_git_commands():
++    return [
++        "git add mode_state.py",
++        'git commit -m "fix mode state"',
++        "git push",
++    ]
++
++
++def _split_chained_commands(commands):
++    split = []
++    for command in commands:
++        for part in str(command).split("&&"):
++            stripped = part.strip()
++            if stripped:
++                split.append(stripped)
++    return split

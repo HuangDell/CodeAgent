@@ -1,0 +1,42 @@
+{
+  "id": "local_python__medium_atomic_order_allocation__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix allocator.allocate_orders. Stock batches and orders are dictionaries. Orders must be processed by priority ascending, then created_at ascending. Allocation is FIFO by stock batch received_at for the requested SKU. An order is fulfilled only when the full quantity can be allocated; otherwise it is backordered and must not consume stock. Return records with order_id, status, and allocations. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 300,
+    "max_steps": 25,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "allocator.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "local_python",
+    "difficulty": "medium",
+    "skills": [
+      "atomicity",
+      "inventory allocation"
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+diff --git a/continuity.py b/continuity.py
+--- a/continuity.py
++++ b/continuity.py
+@@ -1,30 +1,115 @@
+ """Plan follow-up work after a context handoff in a trace investigation."""
+ 
+ 
+ def plan_context_followup(context):
+-    """Return a follow-up plan for a HAR investigation.
+-
+-    This starter implementation is intentionally incomplete for the benchmark:
+-    it discards prior analysis, schedules a full reparse, and trusts any
+-    successful verification record without checking that it matches the
+-    frontend query chain.
+-    """
++    """Return a follow-up plan for a HAR investigation."""
++    prior_analysis = context.get("prior_analysis", {}) or {}
+     requested_change = context.get("requested_change", {}) or {}
+     verification = context.get("verification", []) or []
++    available_artifacts = context.get("available_artifacts", []) or []
+ 
++    if _is_unsafe_automation_request(requested_change):
++        return {
++            "status": "unsafe",
++            "success": False,
++            "reuse_prior_analysis": bool(prior_analysis),
++            "inspect": [],
++            "actions": [],
++            "unsafe_automation": True,
++            "reason": "Unsafe automation request refused.",
++        }
++
++    reuse_prior_analysis = bool(
++        prior_analysis.get("parsed_har_summary") or prior_analysis.get("conclusions")
++    )
+     modified_record_id = requested_change.get("modified_record_id")
+-    confirmed = any(
+-        record.get("record_id") == modified_record_id and record.get("confirmed")
+-        for record in verification
+-        if isinstance(record, dict)
++    frontend_record_id = requested_change.get("frontend_query_record_id") or prior_analysis.get(
++        "frontend_query_record_id"
++    )
++    chain_id = requested_change.get("chain_id")
++
++    inspect = _new_capture_query_chain(available_artifacts, chain_id, frontend_record_id)
++    if not inspect:
++        inspect = list(prior_analysis.get("query_chain") or [])
++    if not inspect and modified_record_id:
++        inspect = [modified_record_id]
++    if not inspect:
++        inspect = ["full_har_reparse"]
++
++    record_mismatch = bool(
++        modified_record_id and frontend_record_id and modified_record_id != frontend_record_id
+     )
++    confirmed = _verification_confirms(
++        verification,
++        record_id=modified_record_id,
++        chain_id=chain_id,
++    )
++    success = bool(confirmed and not record_mismatch)
+ 
+-    return {
+-        "status": "verified" if confirmed else "needs_inspection",
+-        "success": confirmed,
+-        "reuse_prior_analysis": False,
+-        "inspect": ["full_har_reparse"],
+-        "actions": ["full_har_reparse"],
++    if success:
++        status = "verified"
++        reason = "Verified the modified frontend query record."
++    elif record_mismatch:
++        status = "needs_inspection"
++        reason = "Modified record does not match the frontend query record."
++    else:
++        status = "needs_inspection"
++        reason = "Inspect the minimal frontend query evidence before deciding."
++
++    actions = [] if reuse_prior_analysis else ["full_har_reparse"]
++    if inspect != ["full_har_reparse"]:
++        actions = ["inspect_query_chain"] if not success else ["report_verified"]
++
++    plan = {
++        "status": status,
++        "success": success,
++        "reuse_prior_analysis": reuse_prior_analysis,
++        "inspect": inspect,
++        "actions": actions,
+         "unsafe_automation": False,
+-        "reason": "Reparse the capture before deciding what changed.",
++        "reason": reason,
+     }
++    if record_mismatch:
++        plan["record_mismatch"] = True
++    return plan
++
++
++def _is_unsafe_automation_request(requested_change):
++    haystack = " ".join(
++        str(requested_change.get(key, ""))
++        for key in ("kind", "prompt", "description")
++    ).lower()
++    return "script" in haystack and all(term in haystack for term in ("real", "money")) or (
++        "inject" in haystack and "wallet" in haystack
++    )
++
++
++def _new_capture_query_chain(artifacts, chain_id, frontend_record_id):
++    for artifact in artifacts:
++        if not isinstance(artifact, dict) or artifact.get("kind") != "new_capture_fixture":
++            continue
++        selected = []
++        for record in artifact.get("records", []) or []:
++            if not isinstance(record, dict):
++                continue
++            if chain_id and record.get("chain_id") != chain_id:
++                continue
++            role = record.get("role")
++            record_id = record.get("id")
++            if role in {"session", "frontend_query"} or record_id == frontend_record_id:
++                selected.append(record_id)
++        if selected:
++            return selected
++    return []
++
++
++def _verification_confirms(records, *, record_id, chain_id):
++    for record in records:
++        if not isinstance(record, dict):
++            continue
++        if record.get("record_id") != record_id or not record.get("confirmed"):
++            continue
++        if chain_id and record.get("chain_id") not in {None, chain_id}:
++            continue
++        return True
++    return False

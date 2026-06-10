@@ -1,0 +1,38 @@
+{
+  "id": "smoke__inventory_reorder__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix inventory.items_to_reorder. It receives a list of item dictionaries and should return sorted SKU strings for active items where stock plus on_order is less than or equal to reorder_point. Missing on_order should count as 0. Items with discontinued set to true should never be returned. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 180,
+    "max_steps": 15,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "inventory.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "smoke",
+    "difficulty": "easy"
+  }
+}

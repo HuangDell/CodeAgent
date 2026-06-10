@@ -1,0 +1,42 @@
+{
+  "id": "local_python__medium_original_order_metrics__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix metrics.recent_event_counts. Records are dictionaries with timestamp and category. For each input record, return the number of records in the same category whose timestamp falls in the inclusive window [timestamp - window_seconds, timestamp]. The function may compute in timestamp order, but the returned counts must be aligned with the original input order. window_seconds must be nonnegative. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 300,
+    "max_steps": 25,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "metrics.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "local_python",
+    "difficulty": "medium",
+    "skills": [
+      "ordering semantics",
+      "metrics"
+    ]
+  }
+}

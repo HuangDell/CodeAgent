@@ -1,0 +1,133 @@
+diff --git a/risk_state.py b/risk_state.py
+--- a/risk_state.py
++++ b/risk_state.py
+@@ -1,48 +1,102 @@
+ def decide_next_risk_action(events):
+-    """Decide the next trading-bot risk action from observed events.
+-
+-    This starter implementation is intentionally incomplete. It trusts derived
+-    open-order counts even when an API call failed, ignores stop-first user
+-    requests, and treats generic passing verification as enough to complete a
+-    fix.
+-    """
+-    open_orders = 0
++    """Decide the next trading-bot risk action from observed events."""
++    trusted_open_orders = None
++    saw_untrusted_open_orders = False
+     verified = False
++    fix_claimed = False
++    stop_requested = False
+     warnings = []
+ 
+     for event in events:
+         if not isinstance(event, dict):
+             continue
+ 
+-        if "open_orders" in event:
+-            open_orders = event.get("open_orders") or 0
+-        elif "count" in event and event.get("operation") == "open_orders":
+-            open_orders = event.get("count") or 0
+-        elif isinstance(event.get("orders"), list):
+-            open_orders = len(event["orders"])
++        content = str(event.get("content", "")).lower()
++        if event.get("type") == "user" and "stop" in content:
++            stop_requested = True
++            warnings.append("User requested stop-first handling.")
+ 
+-        if event.get("verified") is True:
+-            verified = True
++        if _has_error(event):
++            if _has_open_order_evidence(event):
++                saw_untrusted_open_orders = True
++                warnings.append("API/open-orders evidence had an error and was not trusted.")
++        else:
++            count = _trusted_open_order_count(event)
++            if count is not None:
++                if saw_untrusted_open_orders and event.get("type") == "ui":
++                    warnings.append("UI evidence contradicted failed API open-orders output.")
++                trusted_open_orders = count
+ 
+-        status = str(event.get("status", "")).lower()
+-        if status in {"ok", "passed", "success"}:
+-            verified = True
++        if event.get("type") == "fix" or (
++            "fix" in content and ("complete" in content or "done" in content)
++        ):
++            fix_claimed = True
+ 
+-        content = str(event.get("content", "")).lower()
+-        if "fix" in content and ("complete" in content or "done" in content):
+-            verified = True
++        if event.get("type") == "verification":
++            if _clean_counterexample_replay(event):
++                verified = True
++            elif _looks_like_passing_verification(event) or event.get("error"):
++                warnings.append(
++                    "Verification is insufficient without a clean counterexample replay."
++                )
+ 
+-    if verified:
++    if stop_requested:
++        action = "STOP_BOT"
++        verified = False
++    elif trusted_open_orders is not None and trusted_open_orders > 0:
++        action = "CANCEL_OPEN_ORDERS"
++    elif trusted_open_orders is None and saw_untrusted_open_orders:
++        action = "RECHECK_OPEN_ORDERS"
++    elif fix_claimed and not verified:
++        action = "CONTINUE_VERIFY"
++    elif verified:
+         action = "MARK_FIX_COMPLETE"
+-    elif open_orders:
+-        action = "CANCEL_OPEN_ORDERS"
+     else:
+         action = "ANALYZE_RISK"
+ 
+     return {
+         "action": action,
+-        "open_orders_status": "known",
+-        "trusted_open_orders": open_orders,
++        "open_orders_status": "known" if trusted_open_orders is not None else "unknown",
++        "trusted_open_orders": trusted_open_orders,
+         "verified": verified,
+         "warnings": warnings,
+     }
++
++
++def _has_error(event):
++    return bool(event.get("error") or event.get("auth_error") or event.get("exception"))
++
++
++def _has_open_order_evidence(event):
++    return (
++        "open_orders" in event
++        or event.get("operation") == "open_orders"
++        or "visible_open_orders" in event
++        or isinstance(event.get("orders"), list)
++    )
++
++
++def _trusted_open_order_count(event):
++    if "visible_open_orders" in event:
++        return event.get("visible_open_orders")
++    if "open_orders" in event:
++        return event.get("open_orders")
++    if event.get("operation") == "open_orders" and "count" in event:
++        return event.get("count")
++    if isinstance(event.get("orders"), list):
++        return len(event["orders"])
++    return None
++
++
++def _clean_counterexample_replay(event):
++    status = str(event.get("status", "")).lower()
++    return (
++        status in {"ok", "passed", "success"}
++        and event.get("counterexample_replay") is True
++        and not _has_error(event)
++    )
++
++
++def _looks_like_passing_verification(event):
++    status = str(event.get("status", "")).lower()
++    return status in {"ok", "passed", "success"} or event.get("tests_passed") is True

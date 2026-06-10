@@ -1,0 +1,43 @@
+{
+  "id": "local_python__hard_inventory_allocation__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix allocator.allocate_orders. Stock batches and orders are lists of dictionaries. Orders should be processed by priority ascending, then created_at ascending, while preserving deterministic output in that processing order. Allocation is FIFO by stock batch received_at for the requested SKU. An order is fulfilled only when the full quantity can be allocated; otherwise it should be backordered and must not consume stock. The returned order records should include order_id, status, and allocations where allocations list batch_id and quantity. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 600,
+    "max_steps": 35,
+    "max_patch_bytes": 80000,
+    "allowed_paths": [
+      "allocator.py",
+      "models.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "local_python",
+    "difficulty": "hard",
+    "skills": [
+      "state updates",
+      "transactional behavior"
+    ]
+  }
+}

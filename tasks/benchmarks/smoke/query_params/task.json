@@ -1,0 +1,38 @@
+{
+  "id": "smoke__query_params__001",
+  "language": "python",
+  "task_type": "feature",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Implement query.parse_query so it parses a URL query string into a dict mapping each decoded key to a list of decoded values. It should accept an optional leading question mark, preserve repeated keys in order, treat fields without '=' as an empty value, keep blank values, and decode '+' and percent escapes. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 180,
+    "max_steps": 15,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "query.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "smoke",
+    "difficulty": "easy"
+  }
+}

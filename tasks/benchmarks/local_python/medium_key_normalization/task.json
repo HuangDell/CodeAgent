@@ -1,0 +1,42 @@
+{
+  "id": "local_python__medium_key_normalization__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix keys.normalize_key. It should normalize display names into lowercase identifier keys. Keep ASCII alphanumeric tokens, treat any non-ASCII-alphanumeric separator as a token boundary, join tokens with a single underscore, collapse repeated separators, and trim leading or trailing underscores. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 300,
+    "max_steps": 25,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "keys.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "local_python",
+    "difficulty": "medium",
+    "skills": [
+      "normalization",
+      "tokenization"
+    ]
+  }
+}

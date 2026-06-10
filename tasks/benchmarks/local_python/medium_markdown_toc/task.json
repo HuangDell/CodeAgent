@@ -1,0 +1,42 @@
+{
+  "id": "local_python__medium_markdown_toc__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix markdown_toc.build_toc. It should return a list of heading entries from markdown text. Each entry is a dict with level, title, and slug. Only ATX headings using # through ###### count, headings inside fenced code blocks must be ignored, and max_level limits which headings are included. Slugs should be lowercase, remove punctuation, collapse whitespace to hyphens, and add -2, -3, etc. for duplicate slugs. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 300,
+    "max_steps": 25,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "markdown_toc.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "local_python",
+    "difficulty": "medium",
+    "skills": [
+      "text parsing",
+      "state tracking"
+    ]
+  }
+}

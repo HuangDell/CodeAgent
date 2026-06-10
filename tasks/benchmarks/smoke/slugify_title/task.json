@@ -1,0 +1,38 @@
+{
+  "id": "smoke__slugify_title__001",
+  "language": "python",
+  "task_type": "bugfix",
+  "repo": {
+    "source": "local",
+    "path": "repo",
+    "base_commit": null
+  },
+  "problem_statement": "Fix text_utils.slugify so it returns a URL-safe slug. The slug should be lowercase, keep only alphanumeric words, join words with single hyphens, collapse repeated separators, and trim leading or trailing hyphens. Do not change the tests.",
+  "workspace": {
+    "timeout_seconds": 180,
+    "max_steps": 15,
+    "max_patch_bytes": 50000,
+    "allowed_paths": [
+      "text_utils.py"
+    ]
+  },
+  "tests": {
+    "public": {
+      "command": "$PYTHON -m pytest tests_public",
+      "timeout_seconds": 30
+    },
+    "hidden": {
+      "command": "$PYTHON -m pytest tests_hidden",
+      "timeout_seconds": 30
+    }
+  },
+  "policy": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_modify_tests": false
+  },
+  "metadata": {
+    "benchmark": "smoke",
+    "difficulty": "easy"
+  }
+}
